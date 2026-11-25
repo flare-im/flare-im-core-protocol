@@ -24,7 +24,7 @@ The core package remains `flare.common.v1` and keeps:
 
 Business and optional capability contracts move outward:
 
-- Social user, relation, and group rules stay in `flare-social` and `flare-social-proto`.
+- Social user, relation, and group rules stay in `flare-social` and `flare-im-proto`.
 - RTC/WebRTC/SFU-specific signal payloads stay in `flare-sdk-plugin` / `flare-plugin` and service proto such as `sfu_control.proto`.
 - Product-specific message content such as vote, task, schedule, mini program, and announcement becomes app-card or custom content, unless a capability plugin owns a typed payload.
 
@@ -291,7 +291,7 @@ Improve the contract by ensuring:
 
 ### Alternative A: Minimal Patch
 
-Only fix downstream compile drift by updating `flare-core-server/src/message/convert.rs` to current burn fields.
+Only fix downstream compile drift by updating `flare-im-core-server/src/message/convert.rs` to current burn fields.
 
 Why not:
 
