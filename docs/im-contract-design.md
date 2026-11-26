@@ -220,7 +220,7 @@ RTC sends:
 - `packet_type = "invite" | "accept" | "hangup" | "ice" | "sfu.join_hints" | ...`
 - `payload` is plugin-owned protobuf or JSON.
 
-The `flare-sdk-plugin-call` package keeps typed builders for call payloads, but those builders encode plugin-owned payloads into `CapabilityPacket`. This preserves typed call ergonomics without binding common IM proto to SFU details. If a call needs a timeline-visible artifact, it creates a normal system/custom message or app card through the message pipeline.
+The `flare-im-plugin-call` package keeps typed builders for call payloads, but those builders encode plugin-owned payloads into `CapabilityPacket`. This preserves typed call ergonomics without binding common IM proto to SFU details. If a call needs a timeline-visible artifact, it creates a normal system/custom message or app card through the message pipeline.
 
 Detailed WebRTC/SFU signaling guidance is documented in `docs/webrtc-sfu-signaling-over-flare-proto.md`.
 
@@ -343,7 +343,7 @@ This is the best fit for a generic IM platform. Core remains small, stable, and 
 - Apply capability packet handling for call plugin control traffic.
 - Keep offline-first send/sync behavior unchanged.
 
-`flare-sdk-plugin-call`:
+`flare-im-plugin-call`:
 
 - Own typed call payloads and builder APIs.
 - Encode/decode call payloads through non-durable `CapabilityPacket`.
@@ -401,7 +401,7 @@ Regression focus:
 
 - Downstream drift already exists: `flare-im-core` currently references removed `BurnConfig` / `MessageBurnState`.
 - Generated SDKs may require wide updates if message content enum values change.
-- Moving call signals out of common affects `flare-sdk-plugin-call`, `flare-im-core-sdk` listeners, and existing generated client bindings.
+- Moving call signals out of common affects `flare-im-plugin-call`, `flare-im-core-sdk` listeners, and existing generated client bindings.
 - Overusing `CustomContent` can become stringly typed. Capability-owned payload schemas and SDK builders should be used for high-value recurring capabilities.
 
 ## Implementation Order
@@ -411,6 +411,6 @@ Regression focus:
 3. Update `flare-grpc-proto` extern paths and re-exports.
 4. Update `flare-im-core` conversion and orchestration.
 5. Update `flare-im-core-sdk` models, sync policy, and event handling.
-6. Update `flare-sdk-plugin-call` to encode call payloads through capability packets.
+6. Update `flare-im-plugin-call` to encode call payloads through capability packets.
 7. Update sdk-spec and regenerate platform adapters.
 8. Run targeted checks from common contract outward.
