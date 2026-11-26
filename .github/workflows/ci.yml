@@ -20,6 +20,8 @@ jobs:
       - uses: bufbuild/setup-action@v1
         with:
           version: '1.61.0'
+      - name: Naming gate
+        run: bash scripts/check-naming.sh
       - run: buf build
       - name: Check compatibility with the previous schema
         env:

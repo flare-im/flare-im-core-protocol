@@ -12,7 +12,7 @@ Compatibility with previous local prototypes is explicitly out of scope. The pro
 
 ## Architectural Direction
 
-`flare-proto` should define only common IM contracts. It is not the place for Social rules, product-specific content catalogs, WebRTC/SFU control details, legacy prototype adapters, or business workflows.
+`flare-proto` should define only common IM contracts. It is not the place for business-layer rules, product-specific content catalogs, WebRTC/SFU control details, legacy prototype adapters, or business workflows.
 
 The core package remains `flare.common.v1` and keeps:
 
@@ -24,7 +24,7 @@ The core package remains `flare.common.v1` and keeps:
 
 Business and optional capability contracts move outward:
 
-- Social user, relation, and group rules stay in `flare-im` and `flare-im-proto`.
+- Business-layer user, relation, and group rules stay in `flare-im` and `flare-im-proto`.
 - RTC/WebRTC/SFU-specific signal payloads stay in `flare-sdk-plugin` / `flare-plugin` and service proto such as `sfu_control.proto`.
 - Product-specific message content such as vote, task, schedule, mini program, and announcement becomes app-card or custom content, unless a capability plugin owns a typed payload.
 
@@ -69,7 +69,7 @@ Owns:
 Does not own:
 
 - Friend rules, group membership policy, red packets, payments, approval flows, SFU rooms, or media-plane negotiation.
-- Sender profile rules, user directory shape, or business display names. Those are read-model snapshots or Social projections, not message aggregate invariants.
+- Sender profile rules, user directory shape, or business display names. Those are read-model snapshots or business-layer projections, not message aggregate invariants.
 
 ### Content Envelope
 
@@ -362,7 +362,7 @@ This is the best fit for a generic IM platform. Core remains small, stable, and 
 - Retention expiration does not rewrite historical ordering.
 - Recall/edit/delete/read/reaction/pin/mark/retention are events, not in-place timeline mutations.
 - Conversation read models can be eventually consistent, but recovery hints must tell SDKs when snapshot refetch is required.
-- Social cursors and IM seq remain separate.
+- Business-layer cursors and IM seq remain separate.
 - Capability control packets do not affect core ordering. Only explicit durable custom events or messages enter `conversation_seq`.
 
 ## Error Handling
