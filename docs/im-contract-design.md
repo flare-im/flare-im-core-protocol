@@ -24,8 +24,8 @@ The core package remains `flare.common.v1` and keeps:
 
 Business and optional capability contracts move outward:
 
-- Business-layer user, relation, and group rules stay in `flare-im` and `flare-im-proto`.
-- RTC/WebRTC/SFU-specific signal payloads stay in `flare-sdk-plugin` / `flare-plugin` and service proto such as `sfu_control.proto`.
+- Business-layer user, relation, and group rules stay in `flare-im-server` and `flare-im-proto`.
+- RTC/WebRTC/SFU-specific signal payloads belong to `flare-im-plugin-call` and its service-specific protocol.
 - Product-specific message content such as vote, task, schedule, mini program, and announcement becomes app-card or custom content, unless a capability plugin owns a typed payload.
 
 ## Industry Alignment
@@ -135,7 +135,7 @@ Owns:
 - `capability_id`, `packet_type`, payload bytes, version, and attributes.
 - Routing to plugin implementations.
 
-Specific payloads are owned outside common by `flare-plugin`, `flare-sdk-plugin`, or service-specific proto packages.
+Specific payloads are owned by their plugin contracts or by service-specific protocol packages.
 
 Capability control packets are not domain events by default. A plugin may emit a durable custom event only after the core accepts that the event changes replayable IM state.
 
@@ -348,7 +348,7 @@ This is the best fit for a generic IM platform. Core remains small, stable, and 
 - Own typed call payloads and builder APIs.
 - Encode/decode call payloads through non-durable `CapabilityPacket`.
 
-`flare-im-core-client-sdk`:
+`flare-im-core-sdk`:
 
 - Update sdk-spec message models.
 - Regenerate platform bindings and docs.
@@ -386,7 +386,7 @@ Downstream checks:
 - `cargo check` in `flare-grpc-proto`.
 - `cargo check -p flare-im-core` or equivalent in the `flare-im-core` workspace.
 - Focused tests for message conversion, retention lifecycle, sync policy, and event application.
-- SDK contract/codegen verification for `flare-im-core-client-sdk`.
+- SDK contract/codegen verification for `flare-im-core-sdk`.
 
 Regression focus:
 

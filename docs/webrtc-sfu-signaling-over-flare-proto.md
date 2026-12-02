@@ -159,7 +159,7 @@ media.quality.report
 
 ## 插件自有 payload 设计
 
-下面是建议给 RTC/SFU 插件单独定义的 proto。它不属于 `flare.common.v1`，可以放在 `flare-plugin`、`flare-sdk-plugin` 或独立 `flare-rtc-proto` 中。
+下面是 RTC/SFU 插件的协议示例。专用信令由 `flare-im-plugin-call` 维护，通过 `flare.common.v1` 的 `CapabilityPacket` 传输。
 
 ```proto
 syntax = "proto3";
