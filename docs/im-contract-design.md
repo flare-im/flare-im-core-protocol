@@ -184,7 +184,7 @@ Hard decisions:
 - `message_seq` is present only for message-created records and may have gaps relative to `conversation_seq`.
 - `MessageStatus` represents author/persistence lifecycle only; delivery and read state are per-user events/read models.
 - `request_id`, `client_msg_id`, `server_id`, `event_id`, ACK id, and sync cursor remain separate identifiers.
-- Body-level tenant, actor, and request context is avoided on client-facing messages; gRPC metadata, MQ headers, or connection context are authoritative.
+- Body-level app, actor, and request context is avoided on client-facing messages; gRPC metadata, MQ headers, or connection context are authoritative.
 - `business_type` is removed from stable common contracts. Business routing uses hooks, capability ids, labels, custom content, or extension attributes.
 
 ### 1. Rename Burn Semantics To Generic Retention

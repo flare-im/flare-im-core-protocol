@@ -363,7 +363,7 @@ Gateway 不理解 SDP、ICE、SFU room，也不应该解析 RTC 专属 payload�
 
 Gateway 只做通用职责：
 
-1. 从连接上下文或传输 metadata 得到 tenant、user、device、trace、request 信息。
+1. 从连接上下文或传输 metadata 得到 app、user、device、trace、request 信息。
 2. 识别 `DataPacket.capability`。
 3. 按 `capability_id` 路由到 Capability Service。
 4. 执行通用限流、payload 大小限制、连接背压、版本 allowlist。
@@ -374,7 +374,7 @@ RTC/SFU 插件做专属职责：
 
 1. 解码 `CapabilityPacket.payload`。
 2. 校验 `version` 和 `packet_type`。
-3. 校验租户、用户、设备、会话成员、能力开关。
+3. 校验应用、用户、设备、会话成员、能力开关。
 4. 生成或校验 `call_id`、`session_id`、`signal_id`。
 5. 创建/加入/离开 SFU 房间。
 6. 生成短期 SFU token。
@@ -502,12 +502,12 @@ DataPacket.capability:
 
 必须做到：
 
-- 只信任连接上下文中的 tenant、user、device，不直接信任 payload 里的 `from_user_id`、`from_device_id`、`conversation_id`。
+- 只信任连接上下文中的 app、user、device，不直接信任 payload 里的 `from_user_id`、`from_device_id`、`conversation_id`。
 - 转发前校验会话成员关系。
-- 转发前校验租户是否开启 `rtc.call` 能力。
+- 转发前校验应用是否开启 `rtc.call` 能力。
 - 转发前校验用户和设备是否有权限加入当前 call。
 - SFU token 必须短期有效。
-- SFU token 必须限定 tenant、room、participant、media direction。
+- SFU token 必须限定 app、room、participant、media direction。
 - 默认日志不能打印 SDP、ICE candidate、SFU token。
 - 对 ICE candidate 做限流，避免中继滥用。
 - 拒绝不在能力发现结果里的 `version`。
@@ -522,7 +522,7 @@ DataPacket.capability:
 - ICE candidate 批量发送。
 - 高压时丢弃过期 `media.quality.report`。
 - 高压时合并 `media.state.update`。
-- 所有关键包打 trace：tenant、user、device、`correlation_id`、`signal_id`、`packet_type`。
+- 所有关键包打 trace：app、user、device、`correlation_id`、`signal_id`、`packet_type`。
 - 指标包括 invite 延迟、join 延迟、SDP 交换延迟、ICE 数量、重连重新协商次数、SFU join 失败数。
 
 ## SDK 形态

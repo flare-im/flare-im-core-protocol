@@ -16,7 +16,7 @@
 | **Presence** | 在线状态、输入状态 | common/event.proto (PresenceEvent, TypingEvent) | 无聚合根，事件即状态 |
 | **Push** | 离线推送、回执 | common/ack.proto, push.proto | - |
 
-- **tenant_id / operator_id / request_id**：统一由 gRPC metadata 注入（见 common/metadata.proto），请求体不重复携带。
+- **app_id / operator_id / request_id**：统一由 gRPC metadata 注入（见 common/metadata.proto），请求体不重复携带。
 - **Identity**：消息以 `(conversation_id, seq)` 为会话内全序；`server_id` 全局唯一。同步锚点为 `last_seq`。
 
 ---
@@ -62,7 +62,7 @@ CREATED → SENT → DELIVERED → READ
 
 - **ClientPacket**：oneof { send_message(Message), send_event(Event), sync_request, sync_conversations, sync_conversations_all, get_conversation_detail, push_ack }。
 - **ServerPacket**：oneof { event_envelope, send_ack, operation_response, sync_resp, sync_conversations_resp, ..., custom_push, error }。
-- 认证 / 租户 / 操作者：连接建立时或首包从 metadata/Token 解析，不在每条 ClientPacket 重复。
+- 认证 / 应用 / 操作者：连接建立时或首包从 metadata/Token 解析，不在每条 ClientPacket 重复。
 
 ---
 
@@ -79,7 +79,7 @@ CREATED → SENT → DELIVERED → READ
 ```
 common/
   enums.proto       # DeleteType、ReactionAction、MarkType（共享枚举，避免 event↔message 循环依赖）
-  metadata.proto    # 身份/请求约定、Trace、Actor、Device、Tenant、Pagination
+  metadata.proto    # 身份/请求约定、Trace、Actor、Device、App、Pagination
   errors.proto      # ErrorCode、RpcStatus、RetryAdvice、ErrorDetail
   message.proto     # Message（聚合根）、MessageStatus（FSM）、MessageTimeline/MessageReadRecord（按需）
   message_content.proto  # MessageContent oneof、MessageType、各 Content 类型
@@ -110,7 +110,7 @@ common/
 | **PushService** (push.proto) | 消息/通知推送、模板、调度、ACK；消费 push.tasks，调 Router 选端 | §4.1 |
 | **AccessGateway** (access_gateway.proto) | 业务系统→客户端推送、连接查询、信令 Pub/Sub | Gateway 无状态代理 |
 | **HookExtension / HookService**（`capability_service.proto`，包 `flare.capability.v1`） | 消息/推送/会话/在线生命周期 Hook 执行与配置 | §4.1 hook.requests |
-| **CapabilityService**（同上 proto，包 `flare.capability.v1`） | 能力目录、用户授权、租户开关、能力命令分发（如 RTC） | SDK / 网关 → flare-capability |
+| **CapabilityService**（同上 proto，包 `flare.capability.v1`） | 能力目录、用户授权、应用开关、能力命令分发（如 RTC） | SDK / 网关 → flare-capability |
 | **MediaService** (media.proto) | 上传/下载、分片、引用、图片视频处理、ACL/桶 | 查询流可直连 |
 
 ---
@@ -119,7 +119,7 @@ common/
 
 - **Domain**：Message 聚合根、Event 枚举与 payload、Conversation 读模型；Command/Query 严格分离。
 - **Application**：MessageSendService.SendMessage → 写 Event(EVENT_MESSAGE)；MessageEventService.ExecuteEvent → 写对应 Event 并回 OperationResponse；SyncRequest → 从读模型或事件流返回 EventEnvelope。
-- **Infrastructure**：gRPC/WebSocket/QUIC 从 metadata 取 tenant_id/actor_id/request_id；序列化使用 prost/tonic，与 proto 一一对应。
+- **Infrastructure**：gRPC/WebSocket/QUIC 从 metadata 取 app_id/actor_id/request_id；序列化使用 prost/tonic，与 proto 一一对应。
 - **FSM**：Message 状态变更仅通过 Event（RECALL/EDIT/DELETE/READ 等）驱动，避免裸改 status 字段。
 
 ---
@@ -219,7 +219,7 @@ pub trait MessageQueryPort: Send + Sync {
 // infrastructure/grpc/metadata_ext.rs
 pub fn extract_request_context(metadata: &MetadataMap) -> RequestContext {
     RequestContext {
-        tenant_id: metadata.get("x-tenant-id").and_then(|v| v.to_str().ok()).map(String::from),
+        app_id: metadata.get("x-app-id").and_then(|v| v.to_str().ok()).map(String::from),
         actor_id: metadata.get("x-actor-id").and_then(|v| v.to_str().ok()).map(String::from),
         request_id: metadata.get("x-request-id").and_then(|v| v.to_str().ok()).map(String::from),
         ..Default::default()
