@@ -17,8 +17,9 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: bufbuild/setup-action@v1
+      - uses: bufbuild/buf-action@v1.6.0
         with:
+          setup_only: true
           version: '1.61.0'
       - name: Naming gate
         run: bash scripts/check-naming.sh
