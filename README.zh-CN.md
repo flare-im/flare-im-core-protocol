@@ -6,7 +6,7 @@
 
 本地运行 `buf build` 校验编译。CI 通过 `buf breaking` 与上一版协议对比。共享约定见[协议设计](docs/im-contract-design.md)。
 
-- [Rust 绑定和 Core gRPC](https://github.com/flare-im/flare-im-core-protocol-grpc) 发布 `flare-proto` 和 `flare-grpc-proto`。
+- [Rust 绑定和 Core gRPC](https://github.com/flare-im/flare-im-core-protocol-grpc) 发布 `flare-im-core-protocol-grpc-types` 和 `flare-im-core-protocol-grpc`。
 - [插件 DevKit](https://github.com/flare-im/flare-im-plugin-sdk) 维护插件 Manifest 和 Rust 校验器。
 - [通知规则](https://github.com/flare-im/flare-im-notify-rules) 维护客户端和推送服务共用的通知决策。
 

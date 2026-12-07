@@ -1,7 +1,7 @@
 # WebRTC/SFU 信令如何通过 Flare Proto 传递
 
 > 面向对象：Flare IM、Gateway、Capability、RTC/SFU Plugin、SDK 开发人员。
-> 目标：说明 WebRTC/SFU 专属信令如何借助 `flare-proto` 传递，同时不让 `flare.common.v1` 依赖任何 RTC/SFU 专属协议。
+> 目标：说明 WebRTC/SFU 专属信令如何借助 `flare-im-core-protocol-grpc-types` 传递，同时不让 `flare.common.v1` 依赖任何 RTC/SFU 专属协议。
 > 状态：开发阶段目标设计，优先追求最简洁、最通用、最适合长期维护的实现。
 
 ## 结论先行
@@ -13,7 +13,7 @@ WebRTC/SFU 是一个可选能力，不是 IM Core 的通用领域模型。
 - 不在 `flare.common.v1` 增加 `CallSignal`、`SfuSignal`、`RtcEvent`、SDP、ICE、SFU room 等专属类型。
 - 不通过 `Event`、`Message`、`Sync`、`conversation_seq` 承载实时音视频协商信令。
 - 统一通过 `DataPacket.capability` 传递非持久化能力包。
-- `flare-proto` 只提供通用承载壳：`CapabilityPacket`。
+- `flare-im-core-protocol-grpc-types` 只提供通用承载壳：`CapabilityPacket`。
 - RTC/SFU 插件自己定义强类型 payload，例如 `flare.rtc.v1.RtcSignal`。
 
 一句话：
@@ -24,9 +24,9 @@ DataPacket.capability -> CapabilityPacket -> payload(bytes: flare.rtc.v1.RtcSign
 
 ## 边界原则
 
-### `flare-proto` 负责什么
+### `flare-im-core-protocol-grpc-types` 负责什么
 
-`flare-proto` 只负责通用 IM 协议壳：
+`flare-im-core-protocol-grpc-types` 只负责通用 IM 协议壳：
 
 - 能力路由：`capability_id`
 - 能力动作：`packet_type`
@@ -295,8 +295,8 @@ message MediaQualityReport {
 ```rust
 use prost::Message as _;
 
-use flare_proto::common::data_packet::Payload as DataPayload;
-use flare_proto::common::{CapabilityPacket, DataPacket};
+use flare_im_core_protocol_grpc_types::common::data_packet::Payload as DataPayload;
+use flare_im_core_protocol_grpc_types::common::{CapabilityPacket, DataPacket};
 
 fn encode_rtc_signal(
     call_id: String,
@@ -568,7 +568,7 @@ SDK 插件内部做：
 
 ## 推荐落地顺序
 
-1. `flare-proto` 保持现有 common 设计，继续使用 `DataPacket.capability`。
+1. `flare-im-core-protocol-grpc-types` 保持现有 common 设计，继续使用 `DataPacket.capability`。
 2. 在 RTC/SFU 插件仓库新增 `flare.rtc.v1` proto。
 3. 在 SDK 插件中实现 `RtcSignal <-> CapabilityPacket` 编解码。
 4. Gateway 增加按 `capability_id` 路由 capability packet。

@@ -1,10 +1,10 @@
 # Flare Proto: General IM Contract Design
 
-> Scope: the `flare-proto` common contract and its immediate downstream consumers.
+> Scope: the `flare-im-core-protocol-grpc-types` common contract and its immediate downstream consumers.
 
 ## Goal
 
-Make `flare-proto` the strict, production-grade, business-neutral contract for a generic IM core that can support any business domain through hooks, capability plugins, custom payloads, and SDK extension points.
+Make `flare-im-core-protocol-grpc-types` the strict, production-grade, business-neutral contract for a generic IM core that can support any business domain through hooks, capability plugins, custom payloads, and SDK extension points.
 
 The contract must preserve IM invariants: per-conversation monotonic sequence, explicit identity separation, idempotent send and operation acknowledgements, offline-first sync, multi-device convergence, CQRS-friendly read models, and opaque extension slots that do not carry stable core semantics.
 
@@ -12,7 +12,7 @@ Compatibility with previous local prototypes is explicitly out of scope. The pro
 
 ## Architectural Direction
 
-`flare-proto` should define only common IM contracts. It is not the place for business-layer rules, product-specific content catalogs, WebRTC/SFU control details, legacy prototype adapters, or business workflows.
+`flare-im-core-protocol-grpc-types` should define only common IM contracts. It is not the place for business-layer rules, product-specific content catalogs, WebRTC/SFU control details, legacy prototype adapters, or business workflows.
 
 The core package remains `flare.common.v1` and keeps:
 
@@ -51,7 +51,7 @@ Telegram alignment:
 ## Assumptions
 
 - Existing local prototypes do not require compatibility shims.
-- `flare-proto` should make breaking API changes wherever they produce a cleaner target contract.
+- `flare-im-core-protocol-grpc-types` should make breaking API changes wherever they produce a cleaner target contract.
 - `flare-im-core` remains the server-side authority for message seq, storage, sync, and push orchestration.
 - `flare-im-core-sdk` remains the client-side authority for reliable sending, local storage, sync, and dispatch behavior.
 - Optional RTC and burn-after-read behavior currently exists in downstream code, but the target protocol must replace those shapes with capability control packets and generic retention naming.
@@ -113,7 +113,7 @@ Owns:
 - Cursor update.
 - Recovery hints for stale cursors and seq gaps.
 
-Sync must not become a generic command bus for unrelated writes. User conversation settings mutation belongs to an explicit command surface in `flare-grpc-proto`; sync only observes the resulting read-model changes.
+Sync must not become a generic command bus for unrelated writes. User conversation settings mutation belongs to an explicit command surface in `flare-im-core-protocol-grpc`; sync only observes the resulting read-model changes.
 
 ### ACK
 
@@ -305,7 +305,7 @@ Keep burn, call, vote, task, schedule, announcement, and mini program as first-c
 
 Why not:
 
-- Makes `flare-proto` resemble one application suite instead of a generic IM core.
+- Makes `flare-im-core-protocol-grpc-types` resemble one application suite instead of a generic IM core.
 - Forces every SDK/platform to carry every optional business feature.
 - Makes plugin and capability boundaries weaker over time.
 
@@ -315,7 +315,7 @@ This is the best fit for a generic IM platform. Core remains small, stable, and 
 
 ## Contract Impact
 
-`flare-proto`:
+`flare-im-core-protocol-grpc-types`:
 
 - Modify `message.proto`, `event.proto`, `message_content.proto`, `data.proto`, `sync.proto`, `ack.proto`, `conversation.proto`, `README.md`, and `IM_PROTO_DESIGN.md`.
 - Add retention/capability-neutral naming.
@@ -325,7 +325,7 @@ This is the best fit for a generic IM platform. Core remains small, stable, and 
 - Split replay `conversation_seq` from message-only `message_seq`.
 - Reserve removed field numbers and enum values.
 
-`flare-grpc-proto`:
+`flare-im-core-protocol-grpc`:
 
 - Update re-exports.
 - Update message service burn/read commands to retention naming.
@@ -378,12 +378,12 @@ This is the best fit for a generic IM platform. Core remains small, stable, and 
 
 Smallest checks:
 
-- `cargo test` in `flare-proto`.
+- `cargo test` in `flare-im-core-protocol-grpc-types`.
 - Focused contract tests for ACK, retention event wire values, and capability packet encoding.
 
 Downstream checks:
 
-- `cargo check` in `flare-grpc-proto`.
+- `cargo check` in `flare-im-core-protocol-grpc`.
 - `cargo check -p flare-im-core` or equivalent in the `flare-im-core` workspace.
 - Focused tests for message conversion, retention lifecycle, sync policy, and event application.
 - SDK contract/codegen verification for `flare-im-core-sdk`.
@@ -406,9 +406,9 @@ Regression focus:
 
 ## Implementation Order
 
-1. Stabilize `flare-proto` common contract.
+1. Stabilize `flare-im-core-protocol-grpc-types` common contract.
 2. Delete common RTC/burn/product-catalog shapes and replace them with retention, app-card/custom, and capability packet contracts.
-3. Update `flare-grpc-proto` extern paths and re-exports.
+3. Update `flare-im-core-protocol-grpc` extern paths and re-exports.
 4. Update `flare-im-core` conversion and orchestration.
 5. Update `flare-im-core-sdk` models, sync policy, and event handling.
 6. Update `flare-im-plugin-call` to encode call payloads through capability packets.
