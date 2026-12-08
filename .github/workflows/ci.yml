@@ -39,3 +39,25 @@ jobs:
           before=$(mktemp -d)
           git archive "$BASE" proto | tar -x -C "$before"
           buf breaking --against "$before/proto"
+
+  rust:
+    name: Rust crate
+    runs-on: ubuntu-latest
+    env:
+      RUSTFLAGS: -D warnings
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt -- --check
+      - run: cargo clippy --all-targets --all-features -- -D warnings
+      - run: cargo test --all-features
+      - name: Builds for wasm32
+        run: cargo check --features access --target wasm32-unknown-unknown
+      - name: LICENSE is in the package
+        run: cargo package --list | grep -qx LICENSE

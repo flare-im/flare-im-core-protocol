@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+The Rust crate `flare-im-core-protocol` now lives in this repository and compiles
+`proto/` directly. It replaces `flare-im-core-protocol-grpc-types`; the signed
+access documents formerly in `flare-im-core-protocol-grpc-access` are its
+`access` feature. Change `flare_im_core_protocol_grpc_types::` to
+`flare_im_core_protocol::` and `flare_im_core_protocol_grpc_access::` to
+`flare_im_core_protocol::access::`.
+
 G-10 changes eight HTTP JSON fields from numbers to decimal strings. Update
 clients to read and write these values as strings so full-width values keep
 their precision.
