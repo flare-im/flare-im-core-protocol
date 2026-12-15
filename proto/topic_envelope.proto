@@ -94,6 +94,9 @@ message PushTaskEnvelope {
   string idempotency_key = 18;       // 稳定的幂等键，同时作为 broker 的消息标识
   NotificationPreview preview = 19;  // 接收者的通知预览设置，worker 据此决定文案露出多少
   uint32 digest_conversations = 20;  // 摘要通知代表的会话数（disposition 为 DIGEST 时）
+  // 接收者允许的效果。缺省按开启处理，静默处置和消息本身的限制仍优先。
+  optional bool sound = 21;
+  optional bool vibration = 22;
 }
 
 // 设备交接：一台设备从「链路负责提示」转为「推送通道负责提示」。

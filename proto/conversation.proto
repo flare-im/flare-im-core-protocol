@@ -129,6 +129,10 @@ message UserNotificationSettings {
   NotificationPreview preview = 2;
   MultiDeviceAlertPolicy multi_device = 3;
   uint64 settings_version = 4;
+  // 三项缺省均为开启。当前查看的会话仍不提醒，声音和振动仍受勿扰与系统策略限制。
+  optional bool foreground_alerts = 5;
+  optional bool sound = 6;
+  optional bool vibration = 7;
 }
 
 message ConversationParticipant {
