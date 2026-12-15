@@ -48,6 +48,9 @@ message ImageContent {
   string description = 4;  // 图说/备注
   // 动图时长（毫秒），可选；静态图忽略
   optional int64 duration_ms = 5;
+  // 仅供 AFTER_READ 上行。JPEG / PNG，最多 512 KiB，与媒体引用互斥。
+  // 服务端在持久化和分发之前移除。普通图片留空。
+  bytes inline_content = 6;
 }
 
 message ImageInfo {
