@@ -243,6 +243,9 @@ message SystemContent {
   string body = 2;  // 展示文案（已渲染）
   map<string, string> attributes = 3;  // 结构化扩展字段
   bytes payload = 4;  // 跨版本二进制扩展
+  // 提醒策略，与 NotificationContent 同一规则；不设按普通消息提醒（响铃、计角标）。
+  optional bool play_sound = 5;  // false：不响铃，只静默更新通知与角标
+  optional bool show_badge = 6;  // false 且 play_sound=false：不提醒、不计角标
 }
 
 message NotificationContent {

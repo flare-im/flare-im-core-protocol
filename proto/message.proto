@@ -153,13 +153,15 @@ message MessagePush {
   repeated Message notifications = 2; // 通知
 }
 
-// 离线推送展示（可选）
+// 离线推送展示（可选），对所有内容类型同一规则：给了的字段优先，没给的由推送服务按内容补
+// （正文按内容摘要与接收者语言渲染）。它只定文案，不决定响不响：响铃与角标看内容自己的提醒策略
+// （NotificationContent / SystemContent 的 play_sound、show_badge）与接收者设置。
 message OfflinePushInfo {
-  string title = 1;  // 推送标题
-  string body = 2;  // 推送正文/摘要
-  string sound = 3;  // 音效（如 iOS sound）
+  string title = 1;  // 推送标题；空：按内容补
+  string body = 2;  // 推送正文/摘要；空：按内容渲染
+  string sound = 3;  // 音效（如 iOS sound）；空：按接收者设置（系统默认音），不表示静音
   bool badge = 4;  // 是否角标 +1
-  string payload = 5;  // 自定义载荷（跳转参数等）
+  string payload = 5;  // 点击目标（不透明 route），推送服务原样下发给设备，不解释
 }
 
 // 消息时间线（持久化/投递/已读等，SendMessageResponse 等按需返回）
