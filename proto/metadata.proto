@@ -89,6 +89,9 @@ message DeviceStateReport {
   DeviceAttention attention = 2;
   uint32 badge = 3;        /// 设备当前的未读总数，作为服务端角标的基线
   int64 reported_at = 4;   /// 设备上报时间，Unix epoch millis；只用于诊断，服务端决策不依赖设备时钟
+  /// 客户端此刻在这条连接上用的心跳间隔（秒）：前台报前台间隔，后台报当前后台间隔。
+  /// 服务端据此放宽这条连接的空闲期限，但不短于自己的默认期限；0 = 不声明，按默认期限回收。
+  uint32 heartbeat_interval_sec = 5;
 }
 
 /// DEVICE_STATE_ACK 系统命令的载荷（服务端 → 客户端）。

@@ -20,3 +20,7 @@ their precision.
 
 The protobuf field types and numbers stay the same. Binary gRPC payloads
 remain wire-compatible.
+
+`DeviceStateReport` gains `heartbeat_interval_sec` (field 5): the heartbeat
+interval the client uses on this connection right now. 0 means not declared,
+and the server keeps its default idle deadline.
