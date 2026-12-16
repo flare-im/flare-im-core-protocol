@@ -94,9 +94,14 @@ message DeviceStateReport {
 /// DEVICE_STATE_ACK 系统命令的载荷（服务端 → 客户端）。
 /// 同一条连接上帧按写出顺序到达：客户端收到它时，服务端在此之前写出的帧都已到达。
 /// state 为 PARKING 时，服务端此后不再向这条连接写需要提示的帧。
+/// state 为 UNSPECIFIED 时它不应答任何上报，只通知 other_device_attentive：同一用户任一设备上报
+/// 状态或登出后，服务端向这个用户的每条连接各发一条。
 message DeviceStateAck {
   DeviceAppState state = 1;  /// 服务端已生效的状态
   int64 server_time = 2;     /// Unix epoch millis
+  /// 同一用户有别的设备 ACTIVE 且 ATTENTIVE（不算本设备）。只在 state 为 UNSPECIFIED 时有意义；
+  /// 客户端在每条新连接上从 false 算起，服务端不发这种通知时多端策略不生效。
+  bool other_device_attentive = 3;
 }
 
 /// 连接质量（跨机房/选端可选参考）
