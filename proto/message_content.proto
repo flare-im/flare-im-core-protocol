@@ -233,6 +233,13 @@ message ImageGroupContent {
   repeated ImageInfo images = 1;  // 多张图片元信息
   string description = 2;  // 图组说明（可选）
   map<string, string> attributes = 3;
+  // 稀疏列表。缺项时显示 images 中对应的图片。重排或过滤 images 时同步映射下标。
+  repeated ImageGroupThumbnail thumbnails = 4;
+}
+
+message ImageGroupThumbnail {
+  uint32 image_index = 1;  // images 中从 0 开始的下标，组内唯一且不能越界
+  ImageInfo thumbnail = 2;  // 必须提供，独立的媒体引用
 }
 
 // System(60)：入时间线、参与 seq，event_kind 建议 domain.entity.action。

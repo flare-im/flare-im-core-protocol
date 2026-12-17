@@ -6,6 +6,51 @@
 use crate::common::MessageContent;
 use prost::Message as ProstMessage;
 
+impl crate::common::ImageGroupContent {
+    /// Whether each thumbnail is present and names a distinct position in the image list.
+    pub fn has_valid_thumbnails(&self) -> bool {
+        let mut seen = std::collections::HashSet::new();
+        self.thumbnails.iter().all(|entry| {
+            entry.thumbnail.is_some()
+                && usize::try_from(entry.image_index).is_ok_and(|index| index < self.images.len())
+                && seen.insert(entry.image_index)
+        })
+    }
+
+    /// Original pictures followed by the group’s valid thumbnail references.
+    pub fn referenced_images(&self) -> impl Iterator<Item = &crate::common::ImageInfo> {
+        self.images.iter().chain(
+            self.has_valid_thumbnails()
+                .then_some(self.thumbnails.as_slice())
+                .into_iter()
+                .flatten()
+                .filter_map(|entry| entry.thumbnail.as_ref()),
+        )
+    }
+}
+
+impl MessageContent {
+    /// Check image-group thumbnail positions, including groups nested in message snapshots.
+    pub fn has_valid_image_group_thumbnails(&self) -> bool {
+        use crate::common::message_content::Content;
+
+        let valid = Self::has_valid_image_group_thumbnails;
+        match self.content.as_ref() {
+            Some(Content::ImageGroup(group)) => group.has_valid_thumbnails(),
+            Some(Content::Forward(forward)) => forward
+                .items
+                .iter()
+                .all(|item| item.content.as_ref().is_none_or(valid)),
+            Some(Content::Quote(quote)) => {
+                quote.quoted_content.as_deref().is_none_or(valid)
+                    && quote.current_content.as_deref().is_none_or(valid)
+            }
+            Some(Content::Thread(thread)) => thread.root_content.as_deref().is_none_or(valid),
+            _ => true,
+        }
+    }
+}
+
 /// MessageContent 扩展 trait
 ///
 /// 提供统一的编码/解码接口，确保所有地方使用相同的实现
