@@ -155,6 +155,10 @@ message ConversationParticipant {
   // 只接收提到我的消息（见 ConversationUserSettings.is_mention_only）。
   // 放在参与者上是因为推送侧要按会话批量判定，不适合逐个查用户设置。
   bool mention_only = 8;
+  // 本人把会话归档了（见 ConversationUserSettings.is_archived 里成员自己的那部分）。
+  // 与 mention_only 同理放在参与者上：推送侧按会话批量判定角标时不逐个查用户设置。
+  // 只出现在本人那一行和内部投递读取里，给别人看的成员行恒为 false。
+  bool archived = 9;
 }
 
 /// 会话策略（多端冲突、历史同步、搜索/文件权限等）

@@ -25,6 +25,11 @@ remain wire-compatible.
 interval the client uses on this connection right now. 0 means not declared,
 and the server keeps its default idle deadline.
 
+`ConversationParticipant` gains `archived` (field 9): the member archived the
+conversation, mirrored from their own `ConversationUserSettings.is_archived`
+like `mention_only`, so push can settle the app icon badge per conversation.
+Rows other members read always carry `false`.
+
 `ClientPolicy` gains `background.allowResidentLink` (manifest path, default
 `true`): whether a mobile client may keep a resident link in the background.
 A missing or non-boolean value takes the default. `POLICY_FLAGS` lists the
