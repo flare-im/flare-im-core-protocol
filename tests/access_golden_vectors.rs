@@ -6,7 +6,7 @@ use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use ed25519_dalek::SigningKey;
 use serde_json::{Value, json};
 
-use flare_im_core_protocol::access::manifest::{ClientPolicy, POLICY_BOUNDS};
+use flare_im_core_protocol::access::manifest::{ClientPolicy, POLICY_BOUNDS, POLICY_FLAGS};
 use flare_im_core_protocol::access::parsed_url::ParsedUrl;
 use flare_im_core_protocol::access::trust::sign::{
     Signer, encode_public_key, issue_key_cert, sign_envelope, sign_keystate,
@@ -111,9 +111,14 @@ fn policy_vectors() -> Value {
         .iter()
         .map(|(path, bound)| json!({ "path": path, "min": bound.min, "default": bound.default, "max": bound.max }))
         .collect();
+    let flags: Vec<Value> = POLICY_FLAGS
+        .iter()
+        .map(|(path, default)| json!({ "path": path, "default": default }))
+        .collect();
     json!({
-        "description": "clientPolicy resolution: missing or non-numeric fields take the default, numbers clamp to [min, max] and round half away from zero to integers where the field is integral. Cross-field rules: heartbeat.timeoutSec >= 2 x intervalSec (capped at its max), backgroundIntervalSec >= intervalSec, cooldownMaxSec >= cooldownBaseSec, capForegroundMs >= baseMs, capBackgroundMs >= capForegroundMs. protocolOrder keeps known values in order without duplicates, falling back to [quic, ws] when empty.",
+        "description": "clientPolicy resolution: missing or non-numeric fields take the default, numbers clamp to [min, max] and round half away from zero to integers where the field is integral. Cross-field rules: heartbeat.timeoutSec >= 2 x intervalSec (capped at its max), backgroundIntervalSec >= intervalSec, cooldownMaxSec >= cooldownBaseSec, capForegroundMs >= baseMs, capBackgroundMs >= capForegroundMs. protocolOrder keeps known values in order without duplicates, falling back to [quic, ws] when empty. Flags take a JSON boolean as written; a missing or non-boolean flag takes its default.",
         "bounds": bounds,
+        "flags": flags,
         "cases": cases(eval_policy, vec![
             ("empty", json!({})),
             ("null", Value::Null),
@@ -151,6 +156,8 @@ fn policy_vectors() -> Value {
             ("protocol order ws only", json!({ "protocolOrder": ["ws"] })),
             ("protocol order dedupes and drops unknown", json!({ "protocolOrder": ["tcp", "ws", "quic", "ws"] })),
             ("protocol order all unknown", json!({ "protocolOrder": ["tcp", 3] })),
+            ("resident link forbidden", json!({ "background": { "allowResidentLink": false } })),
+            ("non-boolean flag takes the default", json!({ "background": { "allowResidentLink": "no" } })),
         ]),
     })
 }

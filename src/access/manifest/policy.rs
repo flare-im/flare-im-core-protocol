@@ -1,4 +1,4 @@
-//! 客户端链路参数（清单 `clientPolicy`）：默认值与硬上下限。
+//! 客户端链路参数（清单 `clientPolicy`）：数值的默认值与硬上下限，布尔开关的默认值。
 //!
 //! 解析是宽松的：缺字段、类型不对都取默认值，越界取边界值，不会因为一个字段让整份清单失效。
 //! 硬上下限是安全边界——一份错误（或被盗签的）清单最多把参数推到边界，
@@ -31,6 +31,14 @@ pub struct ClientPolicy {
     pub udp_blocked_ttl_hours: u32,
     /// 手动固定接入点的有效期。
     pub pin_ttl_hours: u32,
+    pub background: BackgroundPolicy,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct BackgroundPolicy {
+    /// 允许移动端在后台保持常驻链路（安卓前台服务）。关掉后客户端只靠推送和周期补拉。
+    pub allow_resident_link: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
@@ -122,6 +130,9 @@ pub const POLICY_BOUNDS: &[(&str, Bound)] = &[
     ("pinTtlHours", bound(1.0, 24.0, 168.0)),
 ];
 
+/// 布尔参数表：清单路径 → 默认值。和 [`POLICY_BOUNDS`] 并列导出。
+pub const POLICY_FLAGS: &[(&str, bool)] = &[("background.allowResidentLink", true)];
+
 fn bound_of(path: &str) -> Bound {
     POLICY_BOUNDS
         .iter()
@@ -141,6 +152,18 @@ fn read_f64(root: &Value, path: &str) -> f64 {
         Some(value) if value.is_finite() => value.clamp(limits.min, limits.max),
         _ => limits.default,
     }
+}
+
+/// 读取布尔；不是布尔或缺失取默认。
+fn read_flag(root: &Value, path: &str) -> bool {
+    lookup(root, path)
+        .and_then(Value::as_bool)
+        .unwrap_or_else(|| {
+            POLICY_FLAGS
+                .iter()
+                .find(|(name, _)| *name == path)
+                .is_some_and(|(_, default)| *default)
+        })
 }
 
 fn read_u32(root: &Value, path: &str) -> u32 {
@@ -207,6 +230,9 @@ impl ClientPolicy {
             },
             udp_blocked_ttl_hours: read_u32(raw, "udpBlockedTtlHours"),
             pin_ttl_hours: read_u32(raw, "pinTtlHours"),
+            background: BackgroundPolicy {
+                allow_resident_link: read_flag(raw, "background.allowResidentLink"),
+            },
         }
     }
 }
@@ -314,5 +340,34 @@ mod tests {
         assert_eq!(policy.heartbeat.background_interval_sec, 200);
         assert_eq!(policy.protocol_order, vec![Protocol::Ws]);
         assert_eq!(policy.connect_timeout_ms, 8_000);
+    }
+
+    #[test]
+    fn allow_resident_link_defaults_to_true_when_absent() {
+        assert!(ClientPolicy::default().background.allow_resident_link);
+        let policy = ClientPolicy::resolve(&json!({ "background": {} }));
+        assert!(policy.background.allow_resident_link);
+    }
+
+    #[test]
+    fn a_non_boolean_flag_takes_the_default() {
+        for raw in [
+            json!({ "background": { "allowResidentLink": 0 } }),
+            json!({ "background": { "allowResidentLink": "false" } }),
+            json!({ "background": { "allowResidentLink": null } }),
+            json!({ "background": false }),
+        ] {
+            assert!(
+                ClientPolicy::resolve(&raw).background.allow_resident_link,
+                "{raw}"
+            );
+        }
+    }
+
+    #[test]
+    fn false_is_kept() {
+        let policy =
+            ClientPolicy::resolve(&json!({ "background": { "allowResidentLink": false } }));
+        assert!(!policy.background.allow_resident_link);
     }
 }

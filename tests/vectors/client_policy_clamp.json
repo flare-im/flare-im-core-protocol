@@ -124,6 +124,9 @@
   "cases": [
     {
       "expected": {
+        "background": {
+          "allowResidentLink": true
+        },
         "backoff": {
           "baseMs": 1000,
           "capBackgroundMs": 300000,
@@ -164,6 +167,9 @@
     },
     {
       "expected": {
+        "background": {
+          "allowResidentLink": true
+        },
         "backoff": {
           "baseMs": 1000,
           "capBackgroundMs": 300000,
@@ -204,6 +210,9 @@
     },
     {
       "expected": {
+        "background": {
+          "allowResidentLink": true
+        },
         "backoff": {
           "baseMs": 1000,
           "capBackgroundMs": 300000,
@@ -249,6 +258,9 @@
     },
     {
       "expected": {
+        "background": {
+          "allowResidentLink": true
+        },
         "backoff": {
           "baseMs": 500,
           "capBackgroundMs": 30000,
@@ -320,6 +332,9 @@
     },
     {
       "expected": {
+        "background": {
+          "allowResidentLink": true
+        },
         "backoff": {
           "baseMs": 10000,
           "capBackgroundMs": 1800000,
@@ -391,6 +406,9 @@
     },
     {
       "expected": {
+        "background": {
+          "allowResidentLink": true
+        },
         "backoff": {
           "baseMs": 10000,
           "capBackgroundMs": 30000,
@@ -446,6 +464,9 @@
     },
     {
       "expected": {
+        "background": {
+          "allowResidentLink": true
+        },
         "backoff": {
           "baseMs": 1000,
           "capBackgroundMs": 300000,
@@ -498,6 +519,9 @@
     },
     {
       "expected": {
+        "background": {
+          "allowResidentLink": true
+        },
         "backoff": {
           "baseMs": 1000,
           "capBackgroundMs": 300000,
@@ -544,6 +568,9 @@
     },
     {
       "expected": {
+        "background": {
+          "allowResidentLink": true
+        },
         "backoff": {
           "baseMs": 1000,
           "capBackgroundMs": 300000,
@@ -587,6 +614,9 @@
     },
     {
       "expected": {
+        "background": {
+          "allowResidentLink": true
+        },
         "backoff": {
           "baseMs": 1000,
           "capBackgroundMs": 300000,
@@ -634,6 +664,9 @@
     },
     {
       "expected": {
+        "background": {
+          "allowResidentLink": true
+        },
         "backoff": {
           "baseMs": 1000,
           "capBackgroundMs": 300000,
@@ -676,7 +709,107 @@
         ]
       },
       "name": "protocol order all unknown"
+    },
+    {
+      "expected": {
+        "background": {
+          "allowResidentLink": false
+        },
+        "backoff": {
+          "baseMs": 1000,
+          "capBackgroundMs": 300000,
+          "capForegroundMs": 60000
+        },
+        "breaker": {
+          "cooldownBaseSec": 30,
+          "cooldownMaxSec": 600,
+          "failureRatio": 0.5,
+          "failureThreshold": 3
+        },
+        "connectTimeoutMs": 8000,
+        "failback": {
+          "minHealthySpanSec": 300,
+          "minImprovementRatio": 0.2,
+          "minIntervalSec": 600
+        },
+        "heartbeat": {
+          "backgroundIntervalSec": 120,
+          "intervalSec": 30,
+          "timeoutSec": 90
+        },
+        "pinTtlHours": 24,
+        "probe": {
+          "backgroundIntervalMin": 30,
+          "budgetPerHour": 30
+        },
+        "probeWakeTimeoutMs": 5000,
+        "protocolOrder": [
+          "quic",
+          "ws"
+        ],
+        "raceStaggerMs": 300,
+        "udpBlockedTtlHours": 24
+      },
+      "input": {
+        "background": {
+          "allowResidentLink": false
+        }
+      },
+      "name": "resident link forbidden"
+    },
+    {
+      "expected": {
+        "background": {
+          "allowResidentLink": true
+        },
+        "backoff": {
+          "baseMs": 1000,
+          "capBackgroundMs": 300000,
+          "capForegroundMs": 60000
+        },
+        "breaker": {
+          "cooldownBaseSec": 30,
+          "cooldownMaxSec": 600,
+          "failureRatio": 0.5,
+          "failureThreshold": 3
+        },
+        "connectTimeoutMs": 8000,
+        "failback": {
+          "minHealthySpanSec": 300,
+          "minImprovementRatio": 0.2,
+          "minIntervalSec": 600
+        },
+        "heartbeat": {
+          "backgroundIntervalSec": 120,
+          "intervalSec": 30,
+          "timeoutSec": 90
+        },
+        "pinTtlHours": 24,
+        "probe": {
+          "backgroundIntervalMin": 30,
+          "budgetPerHour": 30
+        },
+        "probeWakeTimeoutMs": 5000,
+        "protocolOrder": [
+          "quic",
+          "ws"
+        ],
+        "raceStaggerMs": 300,
+        "udpBlockedTtlHours": 24
+      },
+      "input": {
+        "background": {
+          "allowResidentLink": "no"
+        }
+      },
+      "name": "non-boolean flag takes the default"
     }
   ],
-  "description": "clientPolicy resolution: missing or non-numeric fields take the default, numbers clamp to [min, max] and round half away from zero to integers where the field is integral. Cross-field rules: heartbeat.timeoutSec >= 2 x intervalSec (capped at its max), backgroundIntervalSec >= intervalSec, cooldownMaxSec >= cooldownBaseSec, capForegroundMs >= baseMs, capBackgroundMs >= capForegroundMs. protocolOrder keeps known values in order without duplicates, falling back to [quic, ws] when empty."
+  "description": "clientPolicy resolution: missing or non-numeric fields take the default, numbers clamp to [min, max] and round half away from zero to integers where the field is integral. Cross-field rules: heartbeat.timeoutSec >= 2 x intervalSec (capped at its max), backgroundIntervalSec >= intervalSec, cooldownMaxSec >= cooldownBaseSec, capForegroundMs >= baseMs, capBackgroundMs >= capForegroundMs. protocolOrder keeps known values in order without duplicates, falling back to [quic, ws] when empty. Flags take a JSON boolean as written; a missing or non-boolean flag takes its default.",
+  "flags": [
+    {
+      "default": true,
+      "path": "background.allowResidentLink"
+    }
+  ]
 }

@@ -24,3 +24,8 @@ remain wire-compatible.
 `DeviceStateReport` gains `heartbeat_interval_sec` (field 5): the heartbeat
 interval the client uses on this connection right now. 0 means not declared,
 and the server keeps its default idle deadline.
+
+`ClientPolicy` gains `background.allowResidentLink` (manifest path, default
+`true`): whether a mobile client may keep a resident link in the background.
+A missing or non-boolean value takes the default. `POLICY_FLAGS` lists the
+boolean paths beside `POLICY_BOUNDS`.

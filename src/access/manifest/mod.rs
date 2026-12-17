@@ -14,8 +14,8 @@ pub use access::{
 };
 pub use links::LinksSection;
 pub use policy::{
-    BackoffPolicy, Bound, BreakerPolicy, ClientPolicy, FailbackPolicy, HeartbeatPolicy,
-    POLICY_BOUNDS, ProbePolicy,
+    BackgroundPolicy, BackoffPolicy, Bound, BreakerPolicy, ClientPolicy, FailbackPolicy,
+    HeartbeatPolicy, POLICY_BOUNDS, POLICY_FLAGS, ProbePolicy,
 };
 pub use recovery::{
     MAX_RECOVERY_ACCESS_POINTS, MAX_RECOVERY_LINK_BYTES, MAX_RECOVERY_SOURCES, RecoveryAccessPoint,
