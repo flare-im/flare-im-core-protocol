@@ -287,7 +287,8 @@ message UserNotificationSettingsSync {
   optional MultiDeviceAlertPolicy multi_device = 4;
   /// 客户端已知的 settings_version；0 表示不校验。不一致时整次写入被拒绝，客户端重新读取后再改。
   uint64 base_settings_version = 5;
-  optional bool foreground_alerts = 6;
+  reserved 6;
+  reserved "foreground_alerts";
   optional bool sound = 7;
   optional bool vibration = 8;
 }
